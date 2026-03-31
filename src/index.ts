@@ -46,10 +46,11 @@ async function main(): Promise<void> {
 
   const scored = scoreBounties(all);
 
+  const printCount = dryRun ? scored.length : 10;
   console.log(`\nTop bounties (${scored.length} total):`);
-  for (const b of scored.slice(0, 10)) {
+  for (const b of scored.slice(0, printCount)) {
     console.log(
-      `  [score ${b.score}] ${b.rewardFormatted.padEnd(8)} ${b.complexityEstimate.padEnd(6)} ${b.repo} -- ${b.title.slice(0, 60)}`
+      `  [score ${b.score}] ${b.rewardFormatted.padEnd(8)} ${b.complexityEstimate.padEnd(6)} ${b.language ?? "?"} | ${b.repo} -- ${b.title.slice(0, 60)}`
     );
     console.log(`    ${b.issueUrl}`);
   }

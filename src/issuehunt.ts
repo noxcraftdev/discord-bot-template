@@ -23,10 +23,10 @@ interface IssueHuntItem {
 }
 
 export async function scanIssueHunt(minRewardUsd: number): Promise<Bounty[]> {
-  console.log("[issuehunt] Attempting to scrape funded Rust issues...");
+  console.log("[issuehunt] Attempting to scrape funded issues...");
 
   try {
-    const url = `${BASE_URL}/api/v1/issues?language=Rust&status=funded&order=funded_sum&limit=50`;
+    const url = `${BASE_URL}/api/v1/issues?status=funded&order=funded_sum&limit=50`;
     const res = await fetch(url, {
       headers: {
         Accept: "application/json",
@@ -55,7 +55,6 @@ export async function scanIssueHunt(minRewardUsd: number): Promise<Bounty[]> {
     const results: Bounty[] = [];
 
     for (const item of items) {
-      if ((item.repo?.language ?? "").toLowerCase() !== "rust") continue;
       if (item.funded_sum < minRewardUsd) continue;
 
       results.push({
@@ -68,14 +67,14 @@ export async function scanIssueHunt(minRewardUsd: number): Promise<Bounty[]> {
         org: item.repo.full_name.split("/")[0],
         createdAt: new Date(item.created_at),
         issueBody: item.body ?? "",
-        language: "Rust",
+        language: item.repo.language ?? null,
         commentCount: item.comments ?? 0,
         repoStars: item.repo.stargazers_count ?? 0,
         source: "issuehunt",
       });
     }
 
-    console.log(`[issuehunt] Found ${results.length} Rust bounties >= $${minRewardUsd}`);
+    console.log(`[issuehunt] Found ${results.length} bounties >= $${minRewardUsd}`);
     return results;
   } catch (err) {
     console.warn(`[issuehunt] Scrape failed (${err}) -- returning empty`);
